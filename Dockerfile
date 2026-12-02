@@ -11,6 +11,7 @@ USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # The toolkit ships one versioned .so, so a new version needs ALTER EXTENSION timescaledb_toolkit UPDATE right after the roll
+# On Postgres 18.7 every scheduled job fails unless TimescaleDB carries the fix from timescaledb#11038 (2.32.1+)
 # hadolint ignore=DL3008
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -24,8 +25,8 @@ RUN apt-get update \
       > /etc/apt/sources.list.d/timescaledb.list \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
-      "timescaledb-2-postgresql-${PG_MAJOR}=2.26.*" \
-      "timescaledb-2-loader-postgresql-${PG_MAJOR}=2.26.*" \
+      "timescaledb-2-postgresql-${PG_MAJOR}=2.32.*" \
+      "timescaledb-2-loader-postgresql-${PG_MAJOR}=2.32.*" \
       "timescaledb-toolkit-postgresql-${PG_MAJOR}=1:1.24.*" \
  && apt-get purge -y --auto-remove curl gnupg lsb-release \
  && apt-get clean \
