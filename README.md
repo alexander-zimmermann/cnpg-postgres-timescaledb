@@ -27,11 +27,12 @@ The image's `ARG PG_MAJOR`, the `FROM` tag and the TimescaleDB apt pin must stay
 - **Patch / minor of the CNPG base image** (e.g. `18.7 → 18.8`) is bumped automatically by Renovate. It keeps the flavor and Debian suffix (`-standard-trixie`) and ignores the timestamped tags.
 - **The toolkit is pinned** (`timescaledb-toolkit-postgresql-${PG_MAJOR}=1:<X.Y>.*`). Its package ships a single versioned `.so`, so every toolkit function fails after a roll to a different version until `ALTER EXTENSION timescaledb_toolkit UPDATE` runs in the database.
 - **Major of the CNPG base image** (e.g. `18.x → 19.x`) is **blocked in `.renovaterc.json5`** and has to be done manually. A major Postgres bump always implies:
-  1. Update `FROM ghcr.io/cloudnative-pg/postgresql:<new>` (the only line Renovate touches).
+  1. Update `FROM ghcr.io/cloudnative-pg/postgresql:<new>`.
   2. Update `ARG PG_MAJOR=<new>` so the apt-package name resolves correctly.
   3. Verify the matching TimescaleDB apt-package version (`timescaledb-2-postgresql-${PG_MAJOR}=<X.Y>.*`) exists for that PG major and bump it.
   4. Tag a new release `<new-pg>-ts<new-ts>` so the release workflow rebuilds.
-- **TimescaleDB extension upgrades** also need a manual decision (no Renovate manager for the apt-package version pin). After bumping, run `ALTER EXTENSION timescaledb UPDATE` inside each CNPG cluster that already runs an older TimescaleDB.
+- **TimescaleDB minor releases** (e.g. `2.26 → 2.32`) arrive as one Renovate PR that moves both apt pins. A regex manager in `.renovaterc.json5` reads the [upstream releases](https://github.com/timescale/timescaledb/releases). The PR is never auto-merged: once a CNPG cluster runs the new tag, `ALTER EXTENSION timescaledb UPDATE` has to run in it.
+- **TimescaleDB patch releases** get no PR. The `<X.Y>.*` pin takes the newest patch whenever a new tag builds.
 
 ## Usage in a CNPG `Cluster`
 
